@@ -18,6 +18,7 @@ package uk.gov.hmrc.test.api.specs
 
 import play.api.libs.json.JsValue
 import play.api.libs.ws.JsonBodyReadables.readableAsJson
+import uk.gov.hmrc.test.api.models.InitJourneyResponse
 import uk.gov.hmrc.test.api.testdata.JourneyTestData
 
 import java.util.UUID
@@ -36,13 +37,12 @@ class JourneySpec extends BaseSpec with JourneyTestData:
     Then("the response should be successful CREATED")
     response.status shouldBe 201
 
-    And("the response should contain a Location header with the expected enter phone number journey start URL")
-    val locationHeader = response.header("Location")
-    locationHeader shouldBe defined
-    locationHeader.get should fullyMatch regex s"/phone-number-verification/journey/[a-f0-9\\-]+/enter-phone-number"
+    And("the response should contain the expected enter phone number journey start URL")
+    val initJourneyResponse = response.body[JsValue].as[InitJourneyResponse]
+    initJourneyResponse.startUrl should fullyMatch regex s"/phone-number-verification/journey/[a-f0-9\\-]+/enter-phone-number"
 
-    And("the journey identifier in the redirect url should be a valid UUID")
-    persistedJourneyId = locationHeader.get.split("/")(3)
+    And("the journey identifier in the response should be a valid UUID")
+    persistedJourneyId = initJourneyResponse.journeyId
     val parsedJourneyId = UUID.fromString(persistedJourneyId)
     parsedJourneyId shouldBe a[UUID]
 
@@ -84,13 +84,12 @@ class JourneySpec extends BaseSpec with JourneyTestData:
     Then("the response should be successful CREATED")
     response.status shouldBe 201
 
-    And("the response should contain a Location header with the expected enter phone number journey start URL")
-    val locationHeader = response.header("Location")
-    locationHeader shouldBe defined
-    locationHeader.get should fullyMatch regex s"/phone-number-verification/journey/[a-f0-9\\-]+/enter-pass-code"
+    And("the response should contain the expected enter phone number journey start URL")
+    val initJourneyResponse = response.body[JsValue].as[InitJourneyResponse]
+    initJourneyResponse.startUrl should fullyMatch regex s"/phone-number-verification/journey/[a-f0-9\\-]+/enter-pass-code"
 
-    And("the journey identifier in the redirect url should be a valid UUID")
-    persistedJourneyId = locationHeader.get.split("/")(3)
+    And("the journey identifier in the response should be a valid UUID")
+    persistedJourneyId = initJourneyResponse.journeyId
     val parsedJourneyId = UUID.fromString(persistedJourneyId)
     parsedJourneyId shouldBe a[UUID]
 
